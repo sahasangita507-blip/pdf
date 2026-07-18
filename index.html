@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eBookForge — AI-Powered eBook Designer</title>
+  <meta name="description" content="Transform Word documents into professionally designed, AI-powered PDF eBooks with custom branding, SEO keywords, and stunning layouts." />
+  <meta name="keywords" content="ebook designer, pdf generator, ai ebook, word to pdf, ebook creator" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/dashboard.css" />
+  <link rel="stylesheet" href="styles/setup.css" />
+  <link rel="stylesheet" href="styles/editor.css" />
+  <link rel="stylesheet" href="styles/supplement.css" />
+
+  <!-- CDN Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVBAR
+============================================================ -->
+<nav class="navbar" id="navbar">
+  <div class="navbar-brand">
+    <svg class="brand-icon" viewBox="0 0 32 32" fill="none">
+      <rect x="4" y="2" width="18" height="26" rx="3" fill="url(#brandGrad)"/>
+      <rect x="8" y="6" width="10" height="2" rx="1" fill="rgba(255,255,255,0.7)"/>
+      <rect x="8" y="10" width="10" height="2" rx="1" fill="rgba(255,255,255,0.5)"/>
+      <rect x="8" y="14" width="7" height="2" rx="1" fill="rgba(255,255,255,0.4)"/>
+      <path d="M20 8 L28 14 L22 24 L14 24 Z" fill="url(#brandGrad2)" opacity="0.9"/>
+      <defs>
+        <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7c3aed"/>
+          <stop offset="100%" stop-color="#06b6d4"/>
+        </linearGradient>
+        <linearGradient id="brandGrad2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#ef4444"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <span class="brand-name">eBookForge</span>
+  </div>
+
+  <nav class="navbar-nav" id="main-nav">
+    <a href="#" class="nav-link active" data-view="dashboard" id="nav-dashboard">Dashboard</a>
+    <a href="#" class="nav-link" data-view="dashboard" id="nav-myebooks">My eBooks</a>
+    <a href="#" class="nav-link" data-view="create" id="nav-create">Create eBook</a>
+    <a href="#" class="nav-link" data-view="brand" id="nav-brand">Brand Settings</a>
+    <a href="#" class="nav-link" data-view="account" id="nav-account">Account</a>
+  </nav>
+
+  <div class="navbar-actions">
+    <button class="btn btn-icon" id="theme-toggle" title="Toggle theme" aria-label="Toggle dark/light mode">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path class="sun-icon" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        <circle class="sun-circle" cx="12" cy="12" r="5"/>
+        <path class="moon-icon hidden" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+    <button class="btn btn-primary btn-sm" id="nav-create-btn">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New eBook
+    </button>
+    <div class="avatar-btn" id="account-avatar" title="Account">VB</div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     VIEWS CONTAINER
+============================================================ -->
+<main class="app-main" id="app-main">
+
+  <!-- ======================================================
+       VIEW: DASHBOARD
+  ====================================================== -->
+  <section class="view dashboard-view active" id="view-dashboard">
+    <div class="dashboard-header">
+      <div class="dashboard-title-row">
+        <div>
+          <h1 class="dashboard-title">My eBooks</h1>
+          <p class="dashboard-subtitle">Design, brand, and publish professional eBooks powered by AI</p>
+        </div>
+        <button class="btn btn-primary btn-lg" id="create-new-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Create New eBook
+        </button>
+      </div>
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">Total eBooks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#34d399)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="stat-value" id="stat-ready">0</div>
+          <div class="stat-label">Ready to Export</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#fcd34d)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-value" id="stat-draft">0</div>
+          <div class="stat-label">Drafts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#06b6d4,#67e8f9)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="stat-value" id="stat-published">0</div>
+          <div class="stat-label">Published</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="form-input search-input" id="search-input" placeholder="Search eBooks..." />
+      </div>
+      <select class="form-select" id="status-filter">
+        <option value="all">All Status</option>
+        <option value="draft">Draft</option>
+        <option value="processing">Processing</option>
+        <option value="ready">Ready</option>
+        <option value="published">Published</option>
+      </select>
+      <select class="form-select" id="sort-select">
+        <option value="updated">Last Updated</option>
+        <option value="created">Date Created</option>
+        <option value="title">Title A–Z</option>
+      </select>
+    </div>
+
+    <div class="projects-grid" id="projects-grid">
+      <!-- Project cards injected by JS -->
+    </div>
+
+    <div class="empty-state hidden" id="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 120 120" fill="none">
+          <circle cx="60" cy="60" r="55" fill="rgba(124,58,237,0.1)" stroke="rgba(124,58,237,0.2)" stroke-width="2"/>
+          <rect x="35" y="25" width="35" height="50" rx="4" fill="rgba(124,58,237,0.2)" stroke="rgba(124,58,237,0.5)" stroke-width="1.5"/>
+          <rect x="40" y="33" width="20" height="2" rx="1" fill="rgba(124,58,237,0.6)"/>
+          <rect x="40" y="39" width="25" height="2" rx="1" fill="rgba(124,58,237,0.4)"/>
+          <rect x="40" y="45" width="18" height="2" rx="1" fill="rgba(124,58,237,0.3)"/>
+          <circle cx="75" cy="72" r="16" fill="rgba(6,182,212,0.15)" stroke="rgba(6,182,212,0.4)" stroke-width="1.5"/>
+          <line x1="75" y1="66" x2="75" y2="78" stroke="rgba(6,182,212,0.8)" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="69" y1="72" x2="81" y2="72" stroke="rgba(6,182,212,0.8)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>No eBooks yet</h2>
+      <p>Create your first AI-powered eBook and transform your content into a professional publication.</p>
+      <button class="btn btn-primary btn-lg" id="empty-create-btn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Create Your First eBook
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       VIEW: CREATE / SETUP WIZARD
+  ====================================================== -->
+  <section class="view setup-view" id="view-create">
+    <div class="setup-container">
+      <div class="wizard-header">
+        <h1 class="wizard-title">Create New eBook</h1>
+        <p class="wizard-subtitle">Follow the steps to set up your AI-powered eBook project</p>
+
+        <div class="step-indicator" id="step-indicator">
+          <div class="step-item active" data-step="1">
+            <div class="step-circle"><span>1</span></div>
+            <div class="step-label">Basic Info</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" data-step="2">
+            <div class="step-circle"><span>2</span></div>
+            <div class="step-label">Branding</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" data-step="3">
+            <div class="step-circle"><span>3</span></div>
+            <div class="step-label">Content</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" data-step="4">
+            <div class="step-circle"><span>4</span></div>
+            <div class="step-label">Keywords</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step-item" data-step="5">
+            <div class="step-circle"><span>5</span></div>
+            <div class="step-label">AI Options</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wizard-card" id="wizard-card">
+
+        <!-- STEP 1: Basic Info -->
+        <div class="wizard-step active" id="step-1">
+          <h2 class="step-title">Basic Information</h2>
+          <p class="step-desc">Tell us about your eBook</p>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="ebook-title">eBook Title *</label>
+              <input type="text" id="ebook-title" class="form-input" placeholder="e.g. The Ultimate Guide to Digital Marketing" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ebook-subtitle">Subtitle</label>
+              <input type="text" id="ebook-subtitle" class="form-input" placeholder="e.g. Strategies That Drive Growth in 2024" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ebook-author">Author Name *</label>
+              <input type="text" id="ebook-author" class="form-input" placeholder="Your full name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ebook-language">Language</label>
+              <select id="ebook-language" class="form-select">
+                <option value="en">English</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+                <option value="pt">Portuguese</option>
+                <option value="it">Italian</option>
+                <option value="nl">Dutch</option>
+                <option value="ar">Arabic</option>
+                <option value="zh">Chinese</option>
+                <option value="ja">Japanese</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ebook-audience">Target Audience</label>
+              <input type="text" id="ebook-audience" class="form-input" placeholder="e.g. Small business owners, Marketing professionals" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ebook-size">eBook Size</label>
+              <select id="ebook-size" class="form-select">
+                <option value="a4">A4 (210 × 297mm)</option>
+                <option value="letter">US Letter (8.5 × 11in)</option>
+                <option value="a5">A5 (148 × 210mm)</option>
+                <option value="square">Square (210 × 210mm)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Branding -->
+        <div class="wizard-step" id="step-2">
+          <h2 class="step-title">Company Branding</h2>
+          <p class="step-desc">Apply your brand identity throughout the eBook</p>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="company-name">Company Name</label>
+              <input type="text" id="company-name" class="form-input" placeholder="Your Company Ltd." />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="company-website">Company Website URL</label>
+              <input type="url" id="company-website" class="form-input" placeholder="https://yourcompany.com" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company Logo</label>
+            <div class="logo-upload-area" id="logo-upload-area">
+              <input type="file" id="logo-file-input" accept="image/*" class="hidden" />
+              <div class="logo-placeholder" id="logo-placeholder">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="6" y="6" width="36" height="36" rx="6"/>
+                  <circle cx="18" cy="20" r="4"/>
+                  <path d="M6 34 l10-10 6 6 6-8 14 12"/>
+                </svg>
+                <span>Click to upload logo</span>
+                <small>PNG, SVG, JPG — Recommended: 200×60px</small>
+              </div>
+              <img id="logo-preview" class="logo-preview hidden" alt="Company logo" />
+              <button class="logo-remove-btn hidden" id="logo-remove-btn">×</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Brand Colors</label>
+            <div class="color-picker-group">
+              <div class="color-field">
+                <label class="color-sub-label">Primary Color</label>
+                <div class="color-input-row">
+                  <input type="color" id="brand-primary-color" class="color-swatch-input" value="#7c3aed" />
+                  <input type="text" id="brand-primary-hex" class="form-input hex-input" value="#7c3aed" maxlength="7" />
+                </div>
+              </div>
+              <div class="color-field">
+                <label class="color-sub-label">Secondary Color</label>
+                <div class="color-input-row">
+                  <input type="color" id="brand-secondary-color" class="color-swatch-input" value="#06b6d4" />
+                  <input type="text" id="brand-secondary-hex" class="form-input hex-input" value="#06b6d4" maxlength="7" />
+                </div>
+              </div>
+            </div>
+            <div class="preset-colors">
+              <span class="preset-label">Presets:</span>
+              <div class="color-preset" style="background:#7c3aed" data-primary="#7c3aed" data-secondary="#a78bfa" title="Purple"></div>
+              <div class="color-preset" style="background:#1d4ed8" data-primary="#1d4ed8" data-secondary="#60a5fa" title="Blue"></div>
+              <div class="color-preset" style="background:#047857" data-primary="#047857" data-secondary="#34d399" title="Green"></div>
+              <div class="color-preset" style="background:#b45309" data-primary="#b45309" data-secondary="#f59e0b" title="Amber"></div>
+              <div class="color-preset" style="background:#be185d" data-primary="#be185d" data-secondary="#f472b6" title="Pink"></div>
+              <div class="color-preset" style="background:#0f172a" data-primary="#0f172a" data-secondary="#475569" title="Slate"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="brand-font">Brand Font</label>
+            <select id="brand-font" class="form-select">
+              <option value="Inter">Inter (Modern Sans)</option>
+              <option value="Playfair Display">Playfair Display (Elegant Serif)</option>
+              <option value="Roboto">Roboto (Clean)</option>
+              <option value="Merriweather">Merriweather (Classic Serif)</option>
+              <option value="Poppins">Poppins (Friendly)</option>
+              <option value="Lato">Lato (Professional)</option>
+              <option value="Open Sans">Open Sans (Versatile)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- STEP 3: Content Upload -->
+        <div class="wizard-step" id="step-3">
+          <h2 class="step-title">Upload Your Content</h2>
+          <p class="step-desc">Upload a Word document or start with a blank eBook</p>
+
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="docx-input" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" />
+            <div class="upload-icon">
+              <svg viewBox="0 0 64 64" fill="none">
+                <rect x="8" y="4" width="36" height="48" rx="4" fill="rgba(124,58,237,0.15)" stroke="rgba(124,58,237,0.5)" stroke-width="1.5"/>
+                <rect x="12" y="14" width="24" height="2" rx="1" fill="rgba(124,58,237,0.6)"/>
+                <rect x="12" y="20" width="28" height="2" rx="1" fill="rgba(124,58,237,0.4)"/>
+                <rect x="12" y="26" width="20" height="2" rx="1" fill="rgba(124,58,237,0.3)"/>
+                <rect x="12" y="32" width="24" height="2" rx="1" fill="rgba(124,58,237,0.3)"/>
+                <circle cx="46" cy="46" r="14" fill="rgba(6,182,212,0.15)" stroke="rgba(6,182,212,0.5)" stroke-width="1.5"/>
+                <line x1="46" y1="40" x2="46" y2="52" stroke="rgba(6,182,212,0.9)" stroke-width="2.5" stroke-linecap="round"/>
+                <polyline points="41,45 46,40 51,45" stroke="rgba(6,182,212,0.9)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3 class="upload-title">Drop your DOCX file here</h3>
+            <p class="upload-subtitle">or <span class="upload-link" id="upload-link-btn">click to browse</span></p>
+            <p class="upload-hint">Supports .DOC and .DOCX files up to 50MB</p>
+          </div>
+
+          <div class="upload-success hidden" id="upload-success">
+            <div class="upload-success-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="upload-success-info">
+              <div class="upload-filename" id="upload-filename">document.docx</div>
+              <div class="upload-meta" id="upload-meta">0 words · 0 pages estimated</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="upload-remove-btn">Remove</button>
+          </div>
+
+          <div class="content-preview hidden" id="content-preview">
+            <div class="preview-header">
+              <h3>Content Preview</h3>
+              <span class="badge badge-ready" id="chapters-badge">0 chapters detected</span>
+            </div>
+            <div class="preview-body" id="preview-body"></div>
+          </div>
+
+          <div class="upload-or">
+            <span>or</span>
+          </div>
+          <div class="blank-option">
+            <button class="btn btn-secondary" id="start-blank-btn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+              Start with a Blank eBook
+            </button>
+            <p>Generate content from your title and keywords using AI</p>
+          </div>
+        </div>
+
+        <!-- STEP 4: Keywords -->
+        <div class="wizard-step" id="step-4">
+          <h2 class="step-title">Keywords & SEO</h2>
+          <p class="step-desc">Add keywords to highlight and hyperlink throughout your eBook</p>
+
+          <div class="form-group">
+            <label class="form-label" for="primary-keyword">Primary Keyword *</label>
+            <input type="text" id="primary-keyword" class="form-input" placeholder="e.g. Digital Marketing Agency" />
+            <small class="form-hint">This keyword will be prominently featured and linked throughout the eBook</small>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Secondary Keywords</label>
+            <div class="keyword-input-group" id="keyword-input-group">
+              <div class="keyword-input-row">
+                <input type="text" id="secondary-keyword-input" class="form-input" placeholder="Type keyword and press Enter" />
+                <button class="btn btn-secondary btn-sm" id="add-keyword-btn">Add</button>
+              </div>
+              <div class="chips-container" id="secondary-chips"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Keyword Styling</label>
+            <div class="keyword-style-options">
+              <label class="radio-card" id="style-bold">
+                <input type="radio" name="keyword-style" value="bold" checked />
+                <div class="radio-card-content">
+                  <strong>B</strong>
+                  <span>Bold</span>
+                </div>
+              </label>
+              <label class="radio-card" id="style-highlight">
+                <input type="radio" name="keyword-style" value="highlight" />
+                <div class="radio-card-content">
+                  <mark style="background:#f59e0b;color:#000;padding:0 2px">H</mark>
+                  <span>Highlight</span>
+                </div>
+              </label>
+              <label class="radio-card" id="style-color">
+                <input type="radio" name="keyword-style" value="color" />
+                <div class="radio-card-content">
+                  <span style="color:#7c3aed">C</span>
+                  <span>Color</span>
+                </div>
+              </label>
+              <label class="radio-card" id="style-hyperlink">
+                <input type="radio" name="keyword-style" value="hyperlink" />
+                <div class="radio-card-content">
+                  <span style="color:#06b6d4;text-decoration:underline">🔗</span>
+                  <span>Hyperlink</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Hyperlink Settings</label>
+            <div class="hyperlink-settings">
+              <div class="toggle-row">
+                <label class="toggle-label">Auto-link keywords to company website</label>
+                <div class="toggle-switch" id="auto-link-toggle">
+                  <input type="checkbox" id="auto-link-check" checked />
+                  <span class="toggle-track"></span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="custom-link-url">Custom link URL (optional)</label>
+                <input type="url" id="custom-link-url" class="form-input" placeholder="https://..." />
+              </div>
+              <div class="toggle-row">
+                <label class="toggle-label">Limit links (avoid excessive linking)</label>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="limit-links-check" checked />
+                  <span class="toggle-track"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: AI Options -->
+        <div class="wizard-step" id="step-5">
+          <h2 class="step-title">AI Enhancement & Templates</h2>
+          <p class="step-desc">Choose how AI should enhance your content and select a design template</p>
+
+          <div class="form-group">
+            <label class="form-label">Content Enhancement Mode</label>
+            <div class="ai-options-grid" id="ai-options-grid">
+              <label class="ai-option-card">
+                <input type="radio" name="ai-mode" value="original" checked />
+                <div class="ai-option-icon">📄</div>
+                <div class="ai-option-label">Use Original</div>
+                <div class="ai-option-desc">Keep content as-is with minor formatting</div>
+              </label>
+              <label class="ai-option-card">
+                <input type="radio" name="ai-mode" value="improve" />
+                <div class="ai-option-icon">✨</div>
+                <div class="ai-option-label">Improve & Polish</div>
+                <div class="ai-option-desc">Fix grammar, improve flow, enhance readability</div>
+              </label>
+              <label class="ai-option-card">
+                <input type="radio" name="ai-mode" value="professional" />
+                <div class="ai-option-icon">💼</div>
+                <div class="ai-option-label">Make Professional</div>
+                <div class="ai-option-desc">Rewrite in formal business language</div>
+              </label>
+              <label class="ai-option-card">
+                <input type="radio" name="ai-mode" value="seo" />
+                <div class="ai-option-icon">🎯</div>
+                <div class="ai-option-label">SEO Optimize</div>
+                <div class="ai-option-desc">Weave in keywords naturally for SEO</div>
+              </label>
+              <label class="ai-option-card">
+                <input type="radio" name="ai-mode" value="expand" />
+                <div class="ai-option-icon">📈</div>
+                <div class="ai-option-label">Expand Content</div>
+                <div class="ai-option-desc">Add more detail, examples, and explanations</div>
+              </label>
+              <label class="ai-option-card">
+                <input type="radio" name="ai-mode" value="generate" />
+                <div class="ai-option-icon">🤖</div>
+                <div class="ai-option-label">Generate from Topic</div>
+                <div class="ai-option-desc">Create full content from title and keywords</div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Design Template</label>
+            <div class="template-grid" id="template-grid">
+              <div class="template-card selected" data-template="corporate">
+                <div class="template-preview corporate-preview">
+                  <div class="tp-header"></div>
+                  <div class="tp-content"><div class="tp-line"></div><div class="tp-line"></div><div class="tp-line short"></div></div>
+                </div>
+                <div class="template-name">Corporate</div>
+              </div>
+              <div class="template-card" data-template="modern">
+                <div class="template-preview modern-preview">
+                  <div class="tp-accent"></div>
+                  <div class="tp-content"><div class="tp-line"></div><div class="tp-line"></div><div class="tp-line short"></div></div>
+                </div>
+                <div class="template-name">Modern</div>
+              </div>
+              <div class="template-card" data-template="minimal">
+                <div class="template-preview minimal-preview">
+                  <div class="tp-content centered"><div class="tp-line"></div><div class="tp-line short"></div></div>
+                </div>
+                <div class="template-name">Minimal</div>
+              </div>
+              <div class="template-card" data-template="bold">
+                <div class="template-preview bold-preview">
+                  <div class="tp-big-header"></div>
+                  <div class="tp-content"><div class="tp-line"></div><div class="tp-line"></div></div>
+                </div>
+                <div class="template-name">Bold</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="generation-options">
+            <div class="toggle-row">
+              <label class="toggle-label">Generate AI image prompts for each chapter</label>
+              <div class="toggle-switch">
+                <input type="checkbox" id="gen-image-prompts" checked />
+                <span class="toggle-track"></span>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle-label">Auto-generate cover prompt</label>
+              <div class="toggle-switch">
+                <input type="checkbox" id="gen-cover-prompt" checked />
+                <span class="toggle-track"></span>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle-label">Add Table of Contents page</label>
+              <div class="toggle-switch">
+                <input type="checkbox" id="add-toc" checked />
+                <span class="toggle-track"></span>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <label class="toggle-label">Add About the Company page</label>
+              <div class="toggle-switch">
+                <input type="checkbox" id="add-about" checked />
+                <span class="toggle-track"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /wizard-card -->
+
+      <div class="wizard-footer">
+        <button class="btn btn-ghost" id="wizard-back-btn" disabled>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+        <div class="wizard-progress">
+          <div class="wizard-progress-fill" id="wizard-progress-fill" style="width:20%"></div>
+        </div>
+        <button class="btn btn-primary" id="wizard-next-btn">
+          Next
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       VIEW: EDITOR
+  ====================================================== -->
+  <section class="view editor-view" id="view-editor">
+    <!-- Editor Toolbar -->
+    <div class="editor-toolbar" id="editor-toolbar">
+      <div class="toolbar-left">
+        <button class="btn btn-ghost btn-sm toolbar-back-btn" id="editor-back-btn" title="Back to Dashboard">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="project-title-edit" id="project-title-display" contenteditable="true" spellcheck="false" title="Click to edit title">Untitled eBook</div>
+        <div class="save-status" id="save-status">
+          <span class="save-dot saved"></span>
+          <span id="save-status-text">Saved</span>
+        </div>
+      </div>
+
+      <div class="toolbar-center">
+        <div class="toolbar-group">
+          <button class="toolbar-btn" id="undo-btn" title="Undo (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+          </button>
+          <button class="toolbar-btn" id="redo-btn" title="Redo (Ctrl+Y)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.49-3.5"/></svg>
+          </button>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group">
+          <button class="toolbar-btn" id="add-text-btn" title="Add Text Box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 6.1H3"/><path d="M21 12.1H3"/><path d="M15.1 18H3"/></svg>
+            <span>Text</span>
+          </button>
+          <button class="toolbar-btn" id="add-image-btn" title="Add Image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Image</span>
+          </button>
+          <button class="toolbar-btn" id="add-shape-btn" title="Add Shape">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+            <span>Shape</span>
+          </button>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group zoom-group">
+          <button class="toolbar-btn" id="zoom-out-btn" title="Zoom Out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+          <span class="zoom-display" id="zoom-display">100%</span>
+          <button class="toolbar-btn" id="zoom-in-btn" title="Zoom In">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <button class="btn btn-ghost btn-sm" id="ai-prompts-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          AI Prompts
+        </button>
+        <button class="btn btn-secondary btn-sm" id="preview-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Preview
+        </button>
+        <button class="btn btn-primary btn-sm" id="export-pdf-btn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Editor Body: Three Panels -->
+    <div class="editor-body" id="editor-body">
+
+      <!-- LEFT: Page Thumbnails Rail -->
+      <div class="panel-left" id="panel-left">
+        <div class="panel-left-header">
+          <span>Pages</span>
+          <span id="page-count-label" class="page-count">0</span>
+        </div>
+        <div class="thumbnail-rail" id="thumbnail-rail">
+          <!-- thumbnails injected by JS -->
+        </div>
+        <div class="add-page-btn" id="add-page-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Page
+        </div>
+      </div>
+
+      <!-- CENTER: Canvas Area -->
+      <div class="panel-center" id="panel-center">
+        <div class="canvas-wrapper" id="canvas-wrapper">
+          <div class="page-canvas" id="page-canvas">
+            <!-- Page content rendered by EditorEngine -->
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Properties Panel -->
+      <div class="panel-right" id="panel-right">
+        <div class="panel-tabs">
+          <button class="panel-tab active" data-panel="properties">Properties</button>
+          <button class="panel-tab" data-panel="layout">Layout</button>
+          <button class="panel-tab" data-panel="branding">Branding</button>
+        </div>
+
+        <!-- Properties Tab -->
+        <div class="panel-content active" id="props-properties">
+          <div class="no-selection-msg" id="no-selection-msg">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="36" height="36" rx="4"/><path d="M15 24h18M24 15v18"/></svg>
+            <p>Select an element to edit its properties</p>
+          </div>
+
+          <!-- Text Properties (shown when text element selected) -->
+          <div class="element-props hidden" id="text-props">
+            <div class="panel-section">
+              <div class="panel-section-header">Typography</div>
+              <div class="panel-section-body">
+                <div class="prop-row">
+                  <select class="form-select prop-select" id="prop-font-family">
+                    <option value="Inter">Inter</option>
+                    <option value="Playfair Display">Playfair Display</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Georgia">Georgia</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Helvetica Neue">Helvetica Neue</option>
+                    <option value="Merriweather">Merriweather</option>
+                  </select>
+                </div>
+                <div class="prop-row two-col">
+                  <div>
+                    <label class="prop-label">Size</label>
+                    <input type="number" class="form-input prop-input" id="prop-font-size" value="16" min="6" max="200" />
+                  </div>
+                  <div>
+                    <label class="prop-label">Weight</label>
+                    <select class="form-select prop-select" id="prop-font-weight">
+                      <option value="300">Light</option>
+                      <option value="400" selected>Normal</option>
+                      <option value="600">SemiBold</option>
+                      <option value="700">Bold</option>
+                      <option value="900">Black</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="format-buttons">
+                  <button class="format-btn" id="fmt-bold" title="Bold"><strong>B</strong></button>
+                  <button class="format-btn" id="fmt-italic" title="Italic"><em>I</em></button>
+                  <button class="format-btn" id="fmt-underline" title="Underline"><u>U</u></button>
+                  <button class="format-btn" id="fmt-strike" title="Strikethrough"><s>S</s></button>
+                </div>
+                <div class="align-buttons">
+                  <button class="align-btn" data-align="left" title="Align Left">
+                    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="2" width="16" height="2"/><rect x="0" y="7" width="10" height="2"/><rect x="0" y="12" width="13" height="2"/></svg>
+                  </button>
+                  <button class="align-btn active" data-align="center" title="Center">
+                    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="2" width="16" height="2"/><rect x="3" y="7" width="10" height="2"/><rect x="1.5" y="12" width="13" height="2"/></svg>
+                  </button>
+                  <button class="align-btn" data-align="right" title="Align Right">
+                    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="2" width="16" height="2"/><rect x="6" y="7" width="10" height="2"/><rect x="3" y="12" width="13" height="2"/></svg>
+                  </button>
+                  <button class="align-btn" data-align="justify" title="Justify">
+                    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="2" width="16" height="2"/><rect x="0" y="7" width="16" height="2"/><rect x="0" y="12" width="16" height="2"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="panel-section">
+              <div class="panel-section-header">Color</div>
+              <div class="panel-section-body">
+                <div class="prop-row two-col">
+                  <div>
+                    <label class="prop-label">Text Color</label>
+                    <input type="color" id="prop-text-color" class="color-swatch-input full-width" value="#000000" />
+                  </div>
+                  <div>
+                    <label class="prop-label">Background</label>
+                    <input type="color" id="prop-bg-color" class="color-swatch-input full-width" value="#ffffff" />
+                  </div>
+                </div>
+                <div class="prop-row">
+                  <label class="prop-label">Highlight</label>
+                  <div class="highlight-swatches">
+                    <div class="hl-swatch" style="background:transparent;border:1px solid #555" data-color="transparent" title="None">✕</div>
+                    <div class="hl-swatch" style="background:#fef08a" data-color="#fef08a" title="Yellow"></div>
+                    <div class="hl-swatch" style="background:#bbf7d0" data-color="#bbf7d0" title="Green"></div>
+                    <div class="hl-swatch" style="background:#bfdbfe" data-color="#bfdbfe" title="Blue"></div>
+                    <div class="hl-swatch" style="background:#fecaca" data-color="#fecaca" title="Red"></div>
+                    <div class="hl-swatch" style="background:#e9d5ff" data-color="#e9d5ff" title="Purple"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="panel-section">
+              <div class="panel-section-header">Spacing</div>
+              <div class="panel-section-body">
+                <div class="prop-row two-col">
+                  <div>
+                    <label class="prop-label">Line Height</label>
+                    <input type="number" class="form-input prop-input" id="prop-line-height" value="1.6" min="1" max="4" step="0.1" />
+                  </div>
+                  <div>
+                    <label class="prop-label">Letter Spacing</label>
+                    <input type="number" class="form-input prop-input" id="prop-letter-spacing" value="0" min="-2" max="10" step="0.5" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Image Properties (shown when image element selected) -->
+          <div class="element-props hidden" id="image-props">
+            <div class="panel-section">
+              <div class="panel-section-header">Image</div>
+              <div class="panel-section-body">
+                <button class="btn btn-secondary btn-sm full-width" id="prop-upload-image">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Upload Image
+                </button>
+                <button class="btn btn-ghost btn-sm full-width" id="prop-replace-image">Replace Image</button>
+                <input type="file" id="image-file-input" accept="image/*" class="hidden" />
+              </div>
+            </div>
+            <div class="panel-section">
+              <div class="panel-section-header">Fit</div>
+              <div class="panel-section-body">
+                <select class="form-select" id="prop-object-fit">
+                  <option value="cover">Cover (fill)</option>
+                  <option value="contain">Contain (fit)</option>
+                  <option value="fill">Stretch</option>
+                </select>
+              </div>
+            </div>
+            <div class="panel-section">
+              <div class="panel-section-header">Caption</div>
+              <div class="panel-section-body">
+                <input type="text" class="form-input" id="prop-image-caption" placeholder="Add image caption..." />
+                <input type="text" class="form-input" id="prop-image-alt" placeholder="Alt text for accessibility..." />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layout Tab -->
+        <div class="panel-content" id="props-layout">
+          <div class="panel-section">
+            <div class="panel-section-header">Page Layout</div>
+            <div class="panel-section-body">
+              <div class="layout-grid" id="layout-grid">
+                <div class="layout-option" data-layout="full-content" title="Full Content">
+                  <div class="layout-thumb"><div class="lt-block full"></div></div>
+                  <span>Content</span>
+                </div>
+                <div class="layout-option" data-layout="full-image" title="Full Image">
+                  <div class="layout-thumb"><div class="lt-image full"></div></div>
+                  <span>Image</span>
+                </div>
+                <div class="layout-option" data-layout="split-left" title="Text Left / Image Right">
+                  <div class="layout-thumb"><div class="lt-block half"></div><div class="lt-image half"></div></div>
+                  <span>Text|Img</span>
+                </div>
+                <div class="layout-option" data-layout="split-right" title="Image Left / Text Right">
+                  <div class="layout-thumb"><div class="lt-image half"></div><div class="lt-block half"></div></div>
+                  <span>Img|Text</span>
+                </div>
+                <div class="layout-option" data-layout="chapter-intro" title="Chapter Intro">
+                  <div class="layout-thumb">
+                    <div class="lt-accent"></div>
+                    <div class="lt-block three-quarter"></div>
+                  </div>
+                  <span>Chapter</span>
+                </div>
+                <div class="layout-option" data-layout="quote-page" title="Quote Page">
+                  <div class="layout-thumb centered">
+                    <div class="lt-quote">"</div>
+                    <div class="lt-block short centered"></div>
+                  </div>
+                  <span>Quote</span>
+                </div>
+                <div class="layout-option" data-layout="cta-page" title="Call-to-Action">
+                  <div class="layout-thumb centered">
+                    <div class="lt-block centered medium"></div>
+                    <div class="lt-button"></div>
+                  </div>
+                  <span>CTA</span>
+                </div>
+                <div class="layout-option" data-layout="cover" title="Cover Page">
+                  <div class="layout-thumb" style="background:linear-gradient(135deg,#7c3aed,#06b6d4)">
+                    <div class="lt-cover-title"></div>
+                  </div>
+                  <span>Cover</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel-section">
+            <div class="panel-section-header">Position & Size</div>
+            <div class="panel-section-body">
+              <div class="prop-row two-col">
+                <div><label class="prop-label">X</label><input type="number" class="form-input prop-input" id="prop-x" value="0" /></div>
+                <div><label class="prop-label">Y</label><input type="number" class="form-input prop-input" id="prop-y" value="0" /></div>
+              </div>
+              <div class="prop-row two-col">
+                <div><label class="prop-label">Width</label><input type="number" class="form-input prop-input" id="prop-width" value="200" /></div>
+                <div><label class="prop-label">Height</label><input type="number" class="form-input prop-input" id="prop-height" value="100" /></div>
+              </div>
+              <div class="prop-row">
+                <label class="prop-label">Opacity: <span id="opacity-val">100</span>%</label>
+                <input type="range" class="opacity-slider" id="prop-opacity" min="0" max="100" value="100" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Branding Tab -->
+        <div class="panel-content" id="props-branding">
+          <div class="panel-section">
+            <div class="panel-section-header">Page Numbers</div>
+            <div class="panel-section-body">
+              <div class="toggle-row">
+                <label class="toggle-label">Show page numbers</label>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="pg-numbers-check" checked />
+                  <span class="toggle-track"></span>
+                </div>
+              </div>
+              <select class="form-select" id="pg-number-format">
+                <option value="1">1, 2, 3</option>
+                <option value="Page 1">Page 1, Page 2</option>
+                <option value="Page 1 of n">Page 1 of 25</option>
+              </select>
+              <div class="align-buttons">
+                <button class="align-btn active" data-pgpos="bottom-left">◀</button>
+                <button class="align-btn" data-pgpos="bottom-center">▼</button>
+                <button class="align-btn" data-pgpos="bottom-right">▶</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel-section">
+            <div class="panel-section-header">Header & Footer</div>
+            <div class="panel-section-body">
+              <div class="toggle-row">
+                <label class="toggle-label">Show header</label>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="header-check" checked />
+                  <span class="toggle-track"></span>
+                </div>
+              </div>
+              <div class="toggle-row">
+                <label class="toggle-label">Show footer</label>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="footer-check" checked />
+                  <span class="toggle-track"></span>
+                </div>
+              </div>
+              <div class="toggle-row">
+                <label class="toggle-label">Show logo on pages</label>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="logo-pages-check" checked />
+                  <span class="toggle-track"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel-section">
+            <div class="panel-section-header">Apply Branding</div>
+            <div class="panel-section-body">
+              <button class="btn btn-primary btn-sm full-width" id="apply-branding-btn">
+                Apply to All Pages
+              </button>
+              <button class="btn btn-ghost btn-sm full-width" id="regen-toc-btn" style="margin-top:8px">
+                Regenerate Table of Contents
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /panel-right -->
+    </div><!-- /editor-body -->
+
+    <!-- AI Prompts Side Drawer -->
+    <div class="ai-prompts-drawer" id="ai-prompts-drawer">
+      <div class="drawer-header">
+        <h3>AI Image Prompts</h3>
+        <button class="btn btn-icon" id="close-drawer-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="prompts-list">
+        <!-- Prompts injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       VIEW: BRAND SETTINGS
+  ====================================================== -->
+  <section class="view brand-view" id="view-brand">
+    <div class="setup-container">
+      <div class="wizard-header">
+        <h1 class="wizard-title">Brand Settings</h1>
+        <p class="wizard-subtitle">Manage your global brand identity applied across all eBooks</p>
+      </div>
+      <div class="card" style="padding:32px">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Company Name</label>
+            <input type="text" id="global-company-name" class="form-input" placeholder="Your Company" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Website URL</label>
+            <input type="url" id="global-company-url" class="form-input" placeholder="https://yourcompany.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Logo</label>
+          <div class="logo-upload-area" id="global-logo-area">
+            <input type="file" id="global-logo-input" accept="image/*" class="hidden" />
+            <div class="logo-placeholder" id="global-logo-placeholder">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="36" height="36" rx="6"/><circle cx="18" cy="20" r="4"/><path d="M6 34 l10-10 6 6 6-8 14 12"/></svg>
+              <span>Click to upload logo</span>
+            </div>
+            <img id="global-logo-preview" class="logo-preview hidden" alt="Logo" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Brand Colors</label>
+          <div class="color-picker-group">
+            <div class="color-field">
+              <label class="color-sub-label">Primary</label>
+              <div class="color-input-row">
+                <input type="color" id="global-primary-color" class="color-swatch-input" value="#7c3aed" />
+                <input type="text" id="global-primary-hex" class="form-input hex-input" value="#7c3aed" />
+              </div>
+            </div>
+            <div class="color-field">
+              <label class="color-sub-label">Secondary</label>
+              <div class="color-input-row">
+                <input type="color" id="global-secondary-color" class="color-swatch-input" value="#06b6d4" />
+                <input type="text" id="global-secondary-hex" class="form-input hex-input" value="#06b6d4" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Default Font</label>
+          <select id="global-font" class="form-select">
+            <option value="Inter">Inter</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Merriweather">Merriweather</option>
+            <option value="Poppins">Poppins</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="save-brand-btn">Save Brand Settings</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       VIEW: ACCOUNT
+  ====================================================== -->
+  <section class="view account-view" id="view-account">
+    <div class="setup-container">
+      <div class="wizard-header">
+        <h1 class="wizard-title">Account</h1>
+        <p class="wizard-subtitle">Manage your eBookForge account settings</p>
+      </div>
+      <div class="card" style="padding:32px">
+        <div class="account-avatar-large">VB</div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" value="Visiable User" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" value="user@company.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Plan</label>
+          <div class="plan-badge">
+            <span class="badge badge-published">Pro</span>
+            <span style="color:var(--text-muted);font-size:14px">Unlimited eBooks · All features</span>
+          </div>
+        </div>
+        <div class="danger-zone">
+          <h3>Data Management</h3>
+          <div class="danger-zone-actions">
+            <button class="btn btn-secondary btn-sm" id="export-all-btn">Export All Projects</button>
+            <button class="btn btn-danger btn-sm" id="clear-all-btn">Clear All Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main><!-- /app-main -->
+
+<!-- ============================================================
+     MODALS
+============================================================ -->
+
+<!-- Rename Modal -->
+<div class="modal-overlay hidden" id="rename-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Rename eBook</h3>
+      <button class="modal-close" id="rename-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">eBook Title</label>
+        <input type="text" id="rename-input" class="form-input" placeholder="Enter new title" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="rename-cancel">Cancel</button>
+      <button class="btn btn-primary" id="rename-confirm">Rename</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay hidden" id="delete-modal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3>Delete eBook</h3>
+      <button class="modal-close" id="delete-close">×</button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete <strong id="delete-title-display">this eBook</strong>? This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="delete-cancel">Cancel</button>
+      <button class="btn btn-danger" id="delete-confirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF Preview Modal -->
+<div class="modal-overlay hidden" id="preview-modal">
+  <div class="modal modal-fullscreen">
+    <div class="preview-modal-header">
+      <div class="preview-nav">
+        <button class="btn btn-ghost btn-sm" id="preview-prev">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span id="preview-page-indicator">Page 1 of 1</span>
+        <button class="btn btn-ghost btn-sm" id="preview-next">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <div class="preview-actions">
+        <button class="btn btn-primary btn-sm" id="preview-export-btn">Export PDF</button>
+        <button class="btn btn-ghost btn-sm" id="preview-close">Close</button>
+      </div>
+    </div>
+    <div class="preview-body" id="preview-body">
+      <div class="preview-page-display" id="preview-page-display">
+        <!-- Page content shown here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Page Modal -->
+<div class="modal-overlay hidden" id="add-page-modal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3>Add New Page</h3>
+      <button class="modal-close" id="add-page-close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="page-type-grid">
+        <button class="page-type-btn" data-type="content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+          Content Page
+        </button>
+        <button class="page-type-btn" data-type="image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Image Page
+        </button>
+        <button class="page-type-btn" data-type="split-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><path d="M7 8h3M7 12h3M7 16h3"/></svg>
+          Split Layout
+        </button>
+        <button class="page-type-btn" data-type="chapter-intro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="3" y="3" width="18" height="6" rx="2" fill="currentColor" opacity="0.3"/><path d="M7 14h10M7 18h6"/></svg>
+          Chapter Intro
+        </button>
+        <button class="page-type-btn" data-type="cta-page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="14" width="10" height="4" rx="2" fill="currentColor" opacity="0.4"/><path d="M7 8h10M7 11h7"/></svg>
+          Call-to-Action
+        </button>
+        <button class="page-type-btn" data-type="quote-page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12l2-3v6M14 12l2-3v6"/></svg>
+          Quote Page
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Generation Progress Modal -->
+<div class="modal-overlay hidden" id="generating-modal">
+  <div class="modal modal-sm">
+    <div class="modal-body" style="text-align:center;padding:40px 32px">
+      <div class="generation-spinner">
+        <svg viewBox="0 0 50 50" fill="none">
+          <circle cx="25" cy="25" r="20" stroke="rgba(124,58,237,0.2)" stroke-width="4"/>
+          <path d="M25 5 A20 20 0 0 1 45 25" stroke="url(#spinGrad)" stroke-width="4" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="spinGrad"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h3 style="margin-top:20px" id="gen-status-title">Generating Your eBook</h3>
+      <p class="text-muted" id="gen-status-msg">Analyzing your content...</p>
+      <div class="progress" style="margin-top:16px">
+        <div class="progress-bar" id="gen-progress-bar" style="width:0%"></div>
+      </div>
+      <p class="text-muted" style="margin-top:8px;font-size:12px" id="gen-progress-text">0%</p>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Context Menu (right-click on thumbnails) -->
+<div class="context-menu hidden" id="context-menu">
+  <div class="context-item" data-action="add-above">Add Page Above</div>
+  <div class="context-item" data-action="add-below">Add Page Below</div>
+  <div class="context-item" data-action="duplicate">Duplicate Page</div>
+  <div class="context-divider"></div>
+  <div class="context-item danger" data-action="delete">Delete Page</div>
+</div>
+
+<!-- Scripts -->
+<script src="scripts/storage.js"></script>
+<script src="scripts/docx.js"></script>
+<script src="scripts/ai-prompts.js"></script>
+<script src="scripts/branding.js"></script>
+<script src="scripts/toc.js"></script>
+<script src="scripts/pdf-export.js"></script>
+<script src="scripts/editor.js"></script>
+<script src="scripts/app.js"></script>
+</body>
+</html>
